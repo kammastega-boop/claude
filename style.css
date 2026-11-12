@@ -1,0 +1,37 @@
+* { box-sizing: border-box; margin: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, #fff4ec 0%, #f6dccb 55%, #e9c3ad 100%);
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  color: #5a2e1e;
+}
+
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+#scene:active { cursor: grabbing; }
+
+.hud {
+  position: fixed;
+  top: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  width: min(90vw, 560px);
+}
+.hud h1 { font-size: clamp(32px, 6vw, 56px); letter-spacing: -0.02em; }
+.hud p { margin-top: 6px; opacity: 0.7; font-size: 15px; }
+
+.hint {
+  position: fixed;
+  left: 0; top: 0;
+  pointer-events: none;
+  font-weight: 700;
+  font-size: 22px;
+  color: #d9663f;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.6s, transform 0.6s;
+}
+.hint.show { opacity: 1; transform: translate(-50%, -140%); transition: none; }
