@@ -29,7 +29,7 @@ export function createClawd() {
   function jellyMaterial(material) {
     material.onBeforeCompile = shader => {
       shader.uniforms.jelly = uniform;
-      shader.vertexShader = deformation + shader.vertexShader;
+      shader.vertexShader = deformation + '\n' + shader.vertexShader;
       shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>',
         'vec3 transformed = jellyWarp(position);');
       // Transform normals with a local Jacobian, so highlights follow the wobble.

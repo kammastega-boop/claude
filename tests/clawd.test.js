@@ -24,3 +24,11 @@ it('merges all jelly boxes into one mesh whose rounded feet touch the floor', ()
   expect(body.geometry.boundingBox.min.y).toBeCloseTo(0, 5);
   expect(body.material.transmission).toBe(1);
 });
+it('keeps shader preprocessor directives on their own lines', () => {
+  const { body } = createClawd();
+  const shader = { uniforms: {}, vertexShader: '#define STANDARD\n#include <beginnormal_vertex>\n#include <begin_vertex>' };
+  body.material.onBeforeCompile(shader);
+  expect(shader.vertexShader).toContain('\n#define STANDARD');
+  expect(shader.vertexShader).toContain('jellyWarp(position)');
+  expect(shader.uniforms.jelly).toBeDefined();
+});
