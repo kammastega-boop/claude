@@ -30,9 +30,9 @@ export function deformPoint([x, y, z], { leanX = 0, leanZ = 0, squash = 0, twist
   const w = Math.max(0, y / 8.37);
   const s = volumeScale(squash);
   const a = twist * w;
-  // Weight horizontal expansion too: every vertex at ground level stays fixed.
-  const sx = 1 + (s.x - 1) * w;
-  const sz = 1 + (s.z - 1) * w;
+  // Global squash/stretch is volume preserving. Lean and twist are height weighted.
+  const sx = s.x;
+  const sz = s.z;
   return [(x * Math.cos(a) - z * Math.sin(a)) * sx + leanX * w * w,
     y * s.y, (x * Math.sin(a) + z * Math.cos(a)) * sz + leanZ * w * w];
 }

@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createClawd } from './clawd.js';
 import { createJelly } from './jelly.js';
 import './style.css';
+import { createStudioFloor } from './studio.js';
 
 const canvas = document.querySelector('canvas');
 try { start(); } catch (error) {
@@ -47,22 +48,24 @@ function start() {
   key.position.set(-8, 16, 10); scene.add(key);
   const rim = new THREE.DirectionalLight('#ffffff', 2.5);
   rim.position.set(8, 10, -8); scene.add(rim);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(240, 240),
-    new THREE.MeshStandardMaterial({ color: '#f5eee3', roughness: 0.9 }));
-  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.025; scene.add(floor);
-  const grid = new THREE.GridHelper(160, 160, '#c9b39d', '#ddcdbc');
-  grid.material.transparent = true; grid.material.opacity = 0.45;
-  scene.add(grid);
-  // A radial glow, not an opaque shadow: transmitted light pools underneath.
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(17, 13), new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false,
-    vertexShader: 'varying vec2 uv0; void main(){uv0=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'varying vec2 uv0; void main(){float r=length((uv0-.5)*2.); gl_FragColor=vec4(0.91,0.43,0.17,exp(-r*r*5.)*.23);}',
-  }));
-  glow.rotation.x = -Math.PI / 2; glow.position.y = 0.015; scene.add(glow);
+  scene.add(createStudioFloor());
   const clawd = createClawd(); scene.add(clawd.group);
   const physics = createJelly();
   const pixels = new THREE.Group(); scene.add(pixels);
+  const stagingViews = [
+    { at: [0, 5.8, 29], aspect: 1280 / 900, fov: 38 },
+    { at: [15, 12, 23], aspect: 1280 / 900, fov: 38 },
+    { at: [11, 8, 17], aspect: 1280 / 900, fov: 38 },
+    { at: [15, 12, 23], aspect: 390 / 844, fov: 64 },
+  ].map(({ at, aspect, fov }) => {
+    const cam = new THREE.PerspectiveCamera(fov, aspect, 0.1, 160);
+    cam.position.set(...at); cam.lookAt(0, 3.8, 0); cam.updateMatrixWorld();
+    const points = [];
+    for (const x of [-6.7, 6.7]) for (const y of [-0.3, 8.7]) for (const z of [-3, 3])
+      points.push(new THREE.Vector3(x, y, z).project(cam));
+    return { cam, minX: Math.min(...points.map(p => p.x)), maxX: Math.max(...points.map(p => p.x)),
+      minY: Math.min(...points.map(p => p.y)), maxY: Math.max(...points.map(p => p.y)) };
+  });
   const palette = ['#df9068', '#efd0a3', '#abc0b6', '#c67e53'];
   for (let i = 0; i < 32; i++) {
     const a = i * 2.39996;
@@ -71,6 +74,14 @@ function start() {
     const pixel = new THREE.Mesh(new THREE.BoxGeometry(size, size, size),
       new THREE.MeshStandardMaterial({ color: palette[i % 4], roughness: 0.25, metalness: 0.12 }));
     pixel.position.set(Math.cos(a) * r, 1 + ((i * 1.37) % 11), Math.sin(a) * r);
+    // Keep foreground pixels out of the face; rear pixels can refract through it.
+    if (pixel.position.z > 3 && Math.abs(pixel.position.x) < 7) pixel.position.x += Math.sign(pixel.position.x || 1) * 8;
+    const overlaps = stagingViews.some(({ cam, minX, maxX, minY, maxY }) => {
+      const p = pixel.position.clone().project(cam);
+      return (p.x > minX - 0.05 && p.x < maxX + 0.05 && p.y > minY - 0.1 && p.y < maxY + 0.1)
+        || (p.x < 0 && p.y > 0.7);
+    });
+    if (overlaps) pixel.position.x += Math.sign(pixel.position.x || 1) * 24;
     pixel.rotation.set(a, a * 0.7, a * 0.3);
     pixel.userData.y = pixel.position.y; pixels.add(pixel);
   }
@@ -114,7 +125,7 @@ function start() {
   function resize() {
     camera.aspect = innerWidth / innerHeight;
     // Preserve the whole silhouette on narrow phones.
-    camera.fov = innerWidth < innerHeight ? 56 : 38;
+    camera.fov = innerWidth < innerHeight ? 64 : 38;
     camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight);
   }
   addEventListener('resize', resize); resize(); controls.update();
@@ -142,7 +153,7 @@ function start() {
     advance(dt = 1 / 60) { elapsed += dt; draw(elapsed, dt); },
     view(name) {
       controls.autoRotate = false;
-      camera.position.set(...(name === 'front' ? [0, 5.8, 29] : name === 'close' ? [11, 8, 17] : [15, 12, 23]));
+      camera.position.set(...(name === 'rear' ? [-15, 10, -23] : name === 'front' ? [0, 5.8, 29] : name === 'close' ? [11, 8, 17] : [15, 12, 23]));
       controls.update(); draw(frozen ? fixedTime : elapsed, 0);
     },
     state: () => Object.fromEntries(Object.entries(physics.springs).map(([k, s]) => [k, { value: s.value, target: s.target }])),

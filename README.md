@@ -45,7 +45,7 @@ Open `/?time=2` to freeze time, stop auto-rotation and disable the animation loo
 In the browser console:
 
 ```js
-jellyClawd.view('front'); // also 'three-quarter' or 'close'
+jellyClawd.view('front'); // also 'three-quarter', 'close' or 'rear'
 jellyClawd.poke(1, 0.4);
 jellyClawd.advance(1 / 60); // advance a frozen scene by one frame
 ```

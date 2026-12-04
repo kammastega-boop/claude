@@ -15,7 +15,7 @@ uniform vec4 jelly;
 vec3 jellyWarp(vec3 p) {
   float w = max(0.0, p.y / 8.37);
   float sy = clamp(1.0 + jelly.z, 0.55, 1.6);
-  float horizontal = mix(1.0, inversesqrt(sy), w);
+  float horizontal = inversesqrt(sy);
   float angle = jelly.w * w;
   p.xz = mat2(cos(angle), sin(angle), -sin(angle), cos(angle)) * p.xz;
   p.xz *= horizontal;
@@ -51,23 +51,24 @@ export function createClawd() {
     return geo;
   }
   const bodyGeo = mergeGeometries(SHAPE.filter(p => p.kind !== 'eye').map(p =>
-    box(p, p.kind === 'body' ? 0.38 : 0.22)));
+    box(p, p.kind === 'body' ? 0.55 : 0.22)));
   const body = new THREE.Mesh(bodyGeo, jellyMaterial(new THREE.MeshPhysicalMaterial({
-    color: '#f6b08c', metalness: 0, roughness: 0.22, transmission: 1, thickness: 5.5,
-    ior: 1.4, attenuationColor: '#ce6542', attenuationDistance: 6.5,
-    clearcoat: 1, clearcoatRoughness: 0.13, envMapIntensity: 1.2,
+    color: '#fffdf8', metalness: 0, roughness: 0.10, transmission: 1, thickness: 1.5,
+    ior: 1.4, attenuationColor: '#f3835d', attenuationDistance: 1.5,
+    sheen: 0.25, sheenColor: '#ffd497', sheenRoughness: 0.25,
+    clearcoat: 0.5, clearcoatRoughness: 0.10, specularIntensity: 0.7, envMapIntensity: 0.8,
   })));
   group.add(body);
   const eyes = new THREE.Mesh(mergeGeometries(SHAPE.filter(p => p.kind === 'eye').map(p => box(p, 0.09))),
     jellyMaterial(new THREE.MeshPhysicalMaterial({ color: '#25150f', roughness: 0.17, clearcoat: 1 })));
   group.add(eyes);
-  const bubbleGeos = Array.from({ length: 20 }, (_, i) => {
-    const geo = new THREE.SphereGeometry(0.045 + (i % 4) * 0.025, 10, 8);
+  const bubbleGeos = Array.from({ length: 12 }, (_, i) => {
+    const geo = new THREE.SphereGeometry(0.075 + (i % 4) * 0.03, 10, 8);
     geo.translate(Math.sin(i * 12.3) * 4.2, 2.3 + ((i * 1.71) % 5.3), Math.cos(i * 4.7) * 2);
     return geo;
   });
   group.add(new THREE.Mesh(mergeGeometries(bubbleGeos), jellyMaterial(new THREE.MeshPhysicalMaterial({
-    color: '#ffe8cb', roughness: 0.15, metalness: 0.12, clearcoat: 1,
+    color: '#fff8e5', emissive: '#fff0ce', emissiveIntensity: 0.25, roughness: 0.10, metalness: 0, clearcoat: 1,
   }))));
   return { group, body, uniform };
 }

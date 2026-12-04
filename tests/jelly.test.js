@@ -26,8 +26,18 @@ describe('jelly physics', () => {
       const s = volumeScale(value); expect(s.x * s.y * s.z).toBeCloseTo(1, 10);
     }
   });
-  it('keeps the feet planted under lean, squash and twist', () => {
-    expect(deformPoint([3, 0, 2], { leanX: 3, leanZ: 2, squash: -0.2, twist: 1 })).toEqual([3, 0, 2]);
+  it('keeps the feet fixed under lean and twist, and on the ground under squash', () => {
+    expect(deformPoint([3, 0, 2], { leanX: 3, leanZ: 2, twist: 1 })).toEqual([3, 0, 2]);
+    expect(deformPoint([3, 0, 2], { squash: -0.2 })[1]).toBe(0);
+  });
+  it('preserves volume in the applied squash deformation', () => {
+    const h = 0.001, p = [1, 4, 1], state = { squash: -0.3 };
+    const origin = deformPoint(p, state);
+    const axes = p.map((_, i) => {
+      const q = [...p]; q[i] += h;
+      return deformPoint(q, state).map((v, j) => (v - origin[j]) / h);
+    });
+    expect(axes[0][0] * axes[1][1] * axes[2][2]).toBeCloseTo(1, 6);
   });
   it('pokes, pulls and releases every spring', () => {
     const jelly = createJelly(); jelly.poke(); jelly.step(0.05);
