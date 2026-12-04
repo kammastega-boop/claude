@@ -1,0 +1,12 @@
+:root { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: #604537; background: #f5eee3; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; }
+canvas { width: 100%; height: 100dvh; display: block; touch-action: none; }
+canvas:focus-visible { outline: 2px solid #8b4b32; outline-offset: -4px; }
+header { position: fixed; top: 32px; left: 36px; right: 24px; pointer-events: none; }
+h1 { font-size: 14px; font-weight: 600; margin: 0 0 9px; }
+header p { font-size: 11px; line-height: 1.6; margin: 0; }
+#fallback { position: fixed; inset: 40% 24px auto; text-align: center; line-height: 1.8; font-size: 14px; }
+@media (max-width: 600px) { header { top: 24px; left: 24px; } header p { max-width: 270px; } }
+
+canvas[hidden] { display: none; }
